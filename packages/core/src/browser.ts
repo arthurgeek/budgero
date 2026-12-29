@@ -375,6 +375,7 @@ export {
   isPostedSimpleFINTransaction,
   parseBankFeedSettings,
   parseEnableBankingConfig,
+  PLUGGY_API_URL,
   pendingOperationId,
   simpleFINDate,
   tidyPayeeName,

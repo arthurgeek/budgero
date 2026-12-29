@@ -3,7 +3,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 // The integration test needs the Node database adapter; production uses the browser entry.
 // eslint-disable-next-line no-restricted-imports
 import { asMilli, NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
-import { DEFAULT_BANK_FEED_SETTINGS } from '@budgero/core/browser';
+import { AccountTypeEnum, DEFAULT_BANK_FEED_SETTINGS } from '@budgero/core/browser';
 import type {
   EnableBankingSession,
   SimpleFINAccount,
@@ -13,7 +13,7 @@ import { executeMutationOp, prepareMutationArgs } from '@budgero/ops';
 import { BASE_MUTATION_FORMAT_VERSION, mutationFormatVersion } from '@budgero/runtime';
 import type { AppRuntime } from '@shared/runtime/app-runtime';
 import type { EnableBankingTransaction } from '../lib/enable-banking/client';
-import { fromSimpleFINAccount } from '../lib/provider';
+import { fetchRemoteAccounts, fromSimpleFINAccount } from '../lib/provider';
 import { linkAccounts } from './link-accounts';
 import { isSyncDue, runBankSync, syncStart } from './run-bank-sync';
 
@@ -24,6 +24,7 @@ const state = vi.hoisted(() => ({
   remote: { errors: [], accounts: [] } as SimpleFINAccountSet,
   fetches: 0,
   failSimpleFIN: false,
+  pluggy: vi.fn(),
   eb: {
     rows: [] as EnableBankingTransaction[],
     balance: '0.00' as string | null,
@@ -49,6 +50,10 @@ vi.mock('../lib/simplefin-client', () => ({
     if (state.failSimpleFIN) throw new Error('SimpleFIN is down');
     return structuredClone(state.remote);
   },
+}));
+vi.mock('../lib/enable-banking/tunnel', () => ({
+  openTunnel: async () => ({ fetch: state.pluggy }),
+  resetTunnel: vi.fn(),
 }));
 
 vi.mock('../lib/enable-banking/client', async (importOriginal) => ({
@@ -338,6 +343,164 @@ describe('bank sync engine', () => {
     expect(isSyncDue(last, now)).toBe(false);
     expect(isSyncDue(new Date(2026, 8, 20, 8).toISOString(), now)).toBe(true);
     expect(isSyncDue(null, now)).toBe(true);
+  });
+
+  it('links a Passport account and imports its transactions only once', async () => {
+    const connection = await executeMutationOp('bankSync.savePluggyConnection', {
+      budgetId,
+      config: { clientId: 'client', clientSecret: 'secret', itemIds: ['item'] },
+    });
+    expect(connection).toEqual(services.bankSync.getConnection(budgetId, 'pluggy'));
+    const account = await services.accounts.createAccount(
+      'Conta',
+      budgetId,
+      'Checking',
+      'BRL',
+      asMilli(0),
+      {},
+      true
+    );
+    services.bankSync.saveLink({
+      budgetId,
+      provider: 'pluggy',
+      accountId: account.ID,
+      externalAccountId: 'account',
+      externalName: 'Conta',
+      orgName: 'Pluggy Passport',
+      importFrom: '2026-09-01',
+    });
+    state.pluggy.mockImplementation(async (url: string) => {
+      if (url.endsWith('/auth')) return Response.json({ apiKey: 'key' });
+      if (url.includes('/accounts?')) {
+        return Response.json({
+          results: [
+            {
+              id: 'account',
+              itemId: 'item',
+              name: 'Conta',
+              type: 'BANK',
+              currencyCode: 'BRL',
+              balance: 456.78,
+            },
+          ],
+          totalPages: 1,
+        });
+      }
+      return Response.json({
+        results: [
+          {
+            id: 'pix',
+            accountId: 'account',
+            date: '2026-09-03',
+            amount: -25.5,
+            description: 'Pix',
+            status: 'POSTED',
+          },
+        ],
+        next: null,
+      });
+    });
+    expect(await runBankSync(runtime, budgetId)).toMatchObject({ imported: 1, errors: [] });
+    expect(await runBankSync(runtime, budgetId)).toMatchObject({ imported: 0, errors: [] });
+    expect(services.bankSync.listLinks(budgetId, 'pluggy')[0].LastBalance).toBe(456780);
+    expect(services.transactions.getTransactionsByAccount(account.ID)).toMatchObject([
+      { OutflowNative: 25500, Date: '2026-09-03' },
+    ]);
+    services.bankSync.deleteConnection(budgetId, 'pluggy');
+    expect(services.bankSync.listConnections(budgetId).map((c) => c.Provider)).toEqual([
+      'simplefin',
+    ]);
+    expect(services.transactions.getTransactionsByAccount(account.ID)).toHaveLength(1);
+  });
+
+  it('links reserves and investments independently and refreshes values without inventing transactions', async () => {
+    budgetId = await services.budgets.createBudget({
+      name: 'Brazil',
+      display_currency: 'BRL',
+      badge_icon: 'dollar',
+      number_format: '123.456,78',
+      create_default_categories: true,
+    });
+    const connection = services.bankSync.savePluggyConnection(budgetId, {
+      clientId: 'client',
+      clientSecret: 'secret',
+      itemIds: ['item'],
+    });
+    let reserve = 2080.18;
+    let investment = 350;
+    state.pluggy.mockImplementation(async (url: string) => {
+      if (url.endsWith('/auth')) return Response.json({ apiKey: 'key' });
+      if (url.includes('/accounts?')) {
+        return Response.json({
+          results: [
+            {
+              id: 'checking',
+              itemId: 'item',
+              name: 'Conta',
+              type: 'BANK',
+              currencyCode: 'BRL',
+              balance: 4.24,
+              bankData: {
+                reservedBalances: [{ name: 'Cofrinho', availableAmounts: [{ amount: reserve }] }],
+              },
+            },
+          ],
+          totalPages: 1,
+        });
+      }
+      if (url.includes('/v2/investments?')) {
+        return Response.json({
+          results: [
+            {
+              id: 'cdb',
+              itemId: 'item',
+              name: 'CDB',
+              currencyCode: 'BRL',
+              status: 'ACTIVE',
+              balance: investment,
+            },
+          ],
+          next: null,
+        });
+      }
+      throw new Error('Unexpected transaction request');
+    });
+    const { accounts } = await fetchRemoteAccounts(connection);
+    expect(accounts.find((account) => account.id === 'checking')?.balance).toBe(4240);
+    const positions = accounts.filter((account) => account.balanceOnly);
+    expect(positions).toHaveLength(2);
+    const result = await linkAccounts(
+      runtime,
+      connection,
+      positions.map((remote) => ({
+        remote,
+        importFrom: '2026-09-01',
+        target: { kind: 'new', name: remote.name, type: remote.accountType! },
+      }))
+    );
+    expect(result).toEqual({ imported: 0, reviews: 0, errors: [] });
+    const linked = services.bankSync.listLinks(budgetId, 'pluggy');
+    expect(linked.map((link) => link.LastBalance)).toEqual([2080180, 350000]);
+    const local = services.accounts.listAccounts(budgetId);
+    expect(local).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({ Type: AccountTypeEnum.SAVINGS, BalanceNative: 2080180 }),
+        expect.objectContaining({
+          Type: AccountTypeEnum.INVESTMENT,
+          BalanceNative: 350000,
+          OnBudget: 0,
+        }),
+      ])
+    );
+    reserve = 2150;
+    investment = 375;
+    expect(await runBankSync(runtime, budgetId)).toEqual({ imported: 0, reviews: 0, errors: [] });
+    expect(services.bankSync.listLinks(budgetId, 'pluggy').map((link) => link.LastBalance)).toEqual(
+      [2150000, 375000]
+    );
+    for (const link of linked) {
+      expect(services.transactions.getTransactionsByAccount(link.AccountID)).toHaveLength(1);
+    }
   });
 
   describe('Enable Banking', () => {

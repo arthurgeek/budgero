@@ -230,7 +230,7 @@ const YNAB_REVIEW_RECENCY = ['older_only', 'includes_recent'] as const;
 const YNAB_REVIEW_DECISIONS = ['keep', 'remove', 'left'] as const;
 export type YnabReviewDecision = (typeof YNAB_REVIEW_DECISIONS)[number];
 
-const BANK_PROVIDERS = ['simplefin', 'enablebanking'] as const;
+const BANK_PROVIDERS = ['simplefin', 'enablebanking', 'pluggy'] as const;
 const BANK_SYNC_TRIGGERS = ['manual', 'auto', 'link'] as const;
 
 /** AccountTypeEnum values (core), plus 'other' for anything unexpected. */

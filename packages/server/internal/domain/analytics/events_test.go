@@ -38,8 +38,8 @@ func TestEventsUseOnlyRegisteredProps(t *testing.T) {
 		analytics.InviteRedeemFailed(analytics.InviteErrExpired),
 		analytics.MemberRemoved(),
 		analytics.MemberLeft(),
-		analytics.BankRelayOK(analytics.BankProviderEnableBanking),
-		analytics.BankRelayFailed(analytics.BankProviderEnableBanking, analytics.BankRelayErrThrottled),
+		analytics.BankRelayOK(analytics.BankProviderSharedRelay),
+		analytics.BankRelayFailed(analytics.BankProviderSharedRelay, analytics.BankRelayErrThrottled),
 		(&analytics.ServerException{Type: "*sqlite.Error", Code: analytics.ErrCodeDBLocked, Route: "/api/v1/sync", Method: "POST", Status: 500, RequestID: "req-1", ClientSession: "page-load-1", ServerVersion: "1.2.3"}).Event(),
 	}
 	seen := map[string]bool{}
@@ -67,7 +67,7 @@ func TestEventsUseOnlyRegisteredProps(t *testing.T) {
 			t.Errorf("registered event %q has no constructor under test", name)
 		}
 	}
-	if got := keys(analytics.BankRelayFailed(analytics.BankProviderEnableBanking, analytics.BankRelayErrUpgradeFailed).Properties()); fmt.Sprint(got) != "[error_code outcome provider]" {
+	if got := keys(analytics.BankRelayFailed(analytics.BankProviderSharedRelay, analytics.BankRelayErrUpgradeFailed).Properties()); fmt.Sprint(got) != "[error_code outcome provider]" {
 		t.Errorf("bank_relay_call keys = %v", got)
 	}
 	if (analytics.Event{}).Valid() {

@@ -3,12 +3,12 @@ import { apiClient } from '@shared/api/api-client';
 import { getGlobalToken } from '@shared/lib/clerk-token-manager';
 
 /**
- * Opaque relay to Enable Banking.
+ * Opaque relay to Enable Banking and Pluggy.
  *
  * Enable Banking sends no CORS headers, so the browser can't call it. Instead
  * libcurl.js (TLS 1.3 compiled to WASM) runs the HTTPS session itself and
  * tunnels raw bytes over a WebSocket to Budgero's relay, which can only pipe
- * them to api.enablebanking.com:443. The relay sees ciphertext, never the JWT
+ * them to the allowed bank API hosts. The relay sees ciphertext, never the credentials
  * or bank data, and a swapped certificate fails the in-browser handshake.
  */
 
@@ -36,7 +36,7 @@ let libcurlPromise: Promise<Libcurl> | null = null;
 let current: CachedTicket | null = null;
 let pending: Promise<CachedTicket> | null = null;
 
-/** Lazy, so the ~550 KB WASM only loads once someone uses EU bank sync. */
+/** Lazy, so the ~550 KB WASM only loads once someone uses a relayed provider. */
 function loadLibcurl(): Promise<Libcurl> {
   libcurlPromise ??= (async () => {
     const [{ libcurl }, { default: wasmUrl }] = await Promise.all([

@@ -15,8 +15,11 @@ import (
 	"golang.org/x/time/rate"
 )
 
-// EnableBankingTarget is the only destination the production relay allows.
-const EnableBankingTarget = "api.enablebanking.com:443"
+// The production relay allows only these bank API endpoints.
+const (
+	EnableBankingTarget = "api.enablebanking.com:443"
+	PluggyTarget        = "api.pluggy.ai:443"
+)
 
 // ErrThrottled is returned when a user asks for tickets or sessions too fast.
 var ErrThrottled = errors.New("bank relay rate limit exceeded")
@@ -49,10 +52,10 @@ type Options struct {
 	UserBurst int
 }
 
-// DefaultOptions returns production settings: Enable Banking only.
+// DefaultOptions returns the production relay's fixed bank API allowlist.
 func DefaultOptions() Options {
 	return Options{
-		AllowedTargets:    []string{EnableBankingTarget},
+		AllowedTargets:    []string{EnableBankingTarget, PluggyTarget},
 		Dial:              (&net.Dialer{Timeout: 10 * time.Second}).DialContext,
 		BufferSize:        128,
 		MaxStreams:        8,

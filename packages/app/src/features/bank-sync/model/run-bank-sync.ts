@@ -285,7 +285,12 @@ async function syncConnection(
 
   let set: RemoteAccountSet;
   try {
-    const start = new Date(Math.min(...links.map((link) => syncStart(link).getTime())));
+    // Pluggy can publish a transaction weeks after its booking date. Re-read the
+    // linked history so late postings and pending card settlements aren't missed.
+    const starts = links.map((link) =>
+      provider === 'pluggy' ? localMidnight(link.ImportFrom) : syncStart(link)
+    );
+    const start = new Date(Math.min(...starts.map((date) => date.getTime())));
     const firstSync = new Set(links.filter((l) => !l.LastSyncAt).map((l) => l.ExternalAccountID));
     set =
       prefetched ??
@@ -315,6 +320,19 @@ async function syncConnection(
       continue;
     }
     try {
+      if (remote.balanceOnly) {
+        // A valuation has no transaction history. An empty feed would also
+        // make the import planner treat pending rows as dropped.
+        if (account.Currency !== remote.currency || remote.balance === null) {
+          throw new Error(t`The account balance or currency couldn't be verified.`);
+        }
+        balances.push({
+          accountId: account.ID,
+          balance: remote.balance,
+          balanceDate: remote.balanceDate ?? new Date().toISOString(),
+        });
+        continue;
+      }
       const transactions = remote.transactions ?? [];
       const keys = new Map<string, string>();
       for (const transaction of transactions) {

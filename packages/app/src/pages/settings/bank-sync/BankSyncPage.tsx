@@ -14,7 +14,7 @@ export default function BankSyncPage() {
     <div className="container max-w-3xl mx-auto p-4 sm:p-6 page-bottom space-y-4">
       <SettingsPageHeader
         title={t`Bank sync`}
-        description={t`Import transactions from your banks through SimpleFIN Bridge (US and Canada) or Enable Banking (Europe).`}
+        description={t`Import transactions from your banks through SimpleFIN Bridge (US and Canada), Enable Banking (Europe) or Pluggy Passport (Brazil).`}
       >
         <Badge variant="outline" className="text-amber-600 border-amber-600">
           <Trans>Beta</Trans>

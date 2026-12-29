@@ -123,9 +123,11 @@ export function BankFeedSettingsDialog({
                 <SelectItem value="auto">
                   <Trans>Automatic</Trans>
                 </SelectItem>
-                <SelectItem value="transaction">
-                  <Trans>Purchase date (when you paid)</Trans>
-                </SelectItem>
+                {provider !== 'pluggy' && (
+                  <SelectItem value="transaction">
+                    <Trans>Purchase date (when you paid)</Trans>
+                  </SelectItem>
+                )}
                 <SelectItem value="booking">
                   <Trans>Booking date (when the bank recorded it)</Trans>
                 </SelectItem>

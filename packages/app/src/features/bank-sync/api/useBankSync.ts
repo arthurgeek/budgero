@@ -1,3 +1,4 @@
+import { t } from '@lingui/core/macro';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
   parseEnableBankingConfig,
@@ -7,6 +8,7 @@ import {
   type BankProvider,
   type BankReview,
   type EnableBankingSession,
+  type PluggyConfig,
 } from '@budgero/core/browser';
 import { useSpaceQuery } from '@shared/api/useSpaceQuery';
 import { invalidateRoots } from '@shared/lib/query-utils';
@@ -21,7 +23,8 @@ import {
   type EnableBankingApplication,
 } from '../lib/enable-banking/client';
 import type { EnableBankingCredentials } from '../lib/enable-banking/jwt';
-import { fetchRemoteAccounts } from '../lib/provider';
+import { fetchRemoteAccounts, pluggyConfig } from '../lib/provider';
+import { fetchPluggyAccounts } from '../lib/pluggy';
 import { claimSetupToken } from '../lib/simplefin-client';
 import { navigatePopup, waitForBankCallback } from '../model/bank-auth-popup';
 import { beginAuthorization, completeAuthorization } from '../model/enable-banking-auth';
@@ -34,7 +37,7 @@ export function invalidateAfterBankSync(queryClient: QueryClient) {
   invalidateRoots(queryClient, ...roots);
 }
 
-/** Every connected provider for the budget (SimpleFIN and Enable Banking can coexist). */
+/** Every connected provider for the budget. */
 export function useBankConnections(budgetId: number | undefined) {
   return useSpaceQuery<BankConnection[]>({
     key: ['bankSync', 'connections', budgetId ?? 0],
@@ -59,15 +62,18 @@ export function useBankReviews(budgetId: number | undefined, accountId?: number)
   });
 }
 
+function remoteAccountKey(connection: BankConnection | undefined) {
+  const key = ['bankRemoteAccounts', connection?.Provider, connection?.AccessURL];
+  if (connection?.Provider !== 'pluggy') return [...key, connection?.ConfigJSON];
+  // The query cache should never contain the Passport client secret.
+  const config = pluggyConfig(connection);
+  return [...key, connection.BudgetID, config?.clientId, config?.itemIds];
+}
+
 /** SimpleFIN calls spend Bridge quota, so this is cached for the session. */
 export function useRemoteBankAccounts(connection: BankConnection | undefined) {
   return useQuery({
-    queryKey: [
-      'bankRemoteAccounts',
-      connection?.Provider,
-      connection?.AccessURL,
-      connection?.ConfigJSON,
-    ],
+    queryKey: remoteAccountKey(connection),
     enabled: Boolean(connection),
     staleTime: 30 * 60 * 1000,
     retry: false,
@@ -85,6 +91,26 @@ export function useConnectBank() {
         payload: { budgetId, accessUrl },
         meta: { label: 'bank-sync', skipUndo: true },
       });
+    },
+  });
+}
+
+export function useConnectPluggy() {
+  const runtime = useRuntime();
+  const queryClient = useQueryClient();
+  return useMutation({
+    mutationFn: async ({ budgetId, config }: { budgetId: number; config: PluggyConfig }) => {
+      const accounts = await fetchPluggyAccounts(config);
+      if (accounts.errors.length) throw new Error(accounts.errors.join('\n'));
+      if (!accounts.accounts.length)
+        throw new Error(t`No accounts found. Check your connections in Pluggy Passport.`);
+      const connection = await executeSpaceMutation<BankConnection>(runtime, {
+        op: 'bankSync.savePluggyConnection',
+        payload: { budgetId, config },
+        meta: { label: 'bank-sync', skipUndo: true },
+      });
+      queryClient.setQueryData(remoteAccountKey(connection), accounts);
+      return connection;
     },
   });
 }

@@ -37,7 +37,13 @@ export interface SimpleFINAccountSet {
   accounts: SimpleFINAccount[];
 }
 
-export type BankProvider = 'simplefin' | 'enablebanking';
+export type BankProvider = 'simplefin' | 'enablebanking' | 'pluggy';
+
+export interface PluggyConfig {
+  clientId: string;
+  clientSecret: string;
+  itemIds: string[];
+}
 
 /** Provider-neutral bank row, so every feed shares the same dedupe planner. */
 export interface BankTransaction {

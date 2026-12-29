@@ -288,6 +288,7 @@ export function formatOpCode(op: string): string {
     'bankSync.saveConnection': 'Connect Bank Sync',
     'bankSync.deleteConnection': 'Disconnect Bank Sync',
     'bankSync.saveEnableBankingConnection': 'Connect Enable Banking',
+    'bankSync.savePluggyConnection': 'Connect Pluggy Passport',
     'bankSync.saveEnableBankingSession': 'Authorize Bank',
     'bankSync.removeEnableBankingSession': 'Remove Bank',
     'bankSync.saveLink': 'Link Bank Account',

@@ -35,6 +35,7 @@ const V1_18_OP_CODES = new Set([
   'bankSync.saveEnableBankingConnection',
   'bankSync.saveEnableBankingSession',
   'bankSync.saveLink',
+  'bankSync.savePluggyConnection',
   'bankSync.setReviewStatus',
   'bankSync.updateLinkSettings',
   'budgets.create',

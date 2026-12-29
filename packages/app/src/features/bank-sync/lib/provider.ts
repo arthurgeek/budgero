@@ -6,6 +6,8 @@ import {
   type BankConnection,
   type BankLink,
   type BankTransaction,
+  type AccountTypeEnum,
+  type PluggyConfig,
   type EnableBankingConfig,
   type EnableBankingSession,
   type SimpleFINAccount,
@@ -20,6 +22,7 @@ import {
   toBankTransactions,
 } from './enable-banking/client';
 import { fetchBalances, fetchTransactions } from './simplefin-client';
+import { fetchPluggyAccounts } from './pluggy';
 
 /** A bank account as any provider reports it. */
 export interface RemoteBankAccount {
@@ -28,6 +31,9 @@ export interface RemoteBankAccount {
   name: string;
   orgName: string;
   currency: string;
+  accountType?: AccountTypeEnum;
+  /** A valuation rather than a transaction feed. */
+  balanceOnly?: boolean;
   /** IBAN or other bank account number, when the provider supplies one. */
   accountNumber?: string;
   /** Milli-units; null when the provider wasn't asked (saves bank quota). */
@@ -41,11 +47,36 @@ export interface RemoteBankAccount {
 
 export interface RemoteAccountSet {
   errors: string[];
+  warnings?: string[];
   accounts: RemoteBankAccount[];
 }
 
 export function providerName(connection: Pick<BankConnection, 'Provider'>): string {
+  if (connection.Provider === 'pluggy') return t`Pluggy Passport`;
   return connection.Provider === 'enablebanking' ? 'Enable Banking' : 'SimpleFIN';
+}
+
+export function pluggyConfig(connection: BankConnection): PluggyConfig | undefined {
+  try {
+    const config = JSON.parse(connection.ConfigJSON) as PluggyConfig;
+    if (
+      config?.clientId &&
+      config.clientSecret &&
+      Array.isArray(config.itemIds) &&
+      config.itemIds.length
+    ) {
+      return config;
+    }
+  } catch {
+    // Never expose the raw configuration in a parsing error.
+  }
+  return undefined;
+}
+
+function requirePluggyConfig(connection: BankConnection): PluggyConfig {
+  const config = pluggyConfig(connection);
+  if (!config) throw new Error(t`Pluggy Passport credentials are missing. Reconnect bank sync.`);
+  return config;
 }
 
 export function fromSimpleFINAccount(account: SimpleFINAccount): RemoteBankAccount {
@@ -117,6 +148,9 @@ export function enableBankingAccounts(config: EnableBankingConfig): RemoteBankAc
 
 /** Lists the provider's accounts for the connection panel. */
 export async function fetchRemoteAccounts(connection: BankConnection): Promise<RemoteAccountSet> {
+  if (connection.Provider === 'pluggy') {
+    return fetchPluggyAccounts(requirePluggyConfig(connection));
+  }
   if (connection.Provider === 'enablebanking') {
     return { errors: [], accounts: enableBankingAccounts(requireEnableBankingConfig(connection)) };
   }
@@ -134,6 +168,12 @@ export async function fetchRemoteTransactions(
   onlyAccountIds?: Set<string>,
   firstSyncIds: Set<string> = new Set()
 ): Promise<RemoteAccountSet> {
+  if (connection.Provider === 'pluggy') {
+    return fetchPluggyAccounts(requirePluggyConfig(connection), {
+      from: formatDateISO(start),
+      ids: onlyAccountIds,
+    });
+  }
   if (connection.Provider !== 'enablebanking') {
     const ids = onlyAccountIds ? [...onlyAccountIds] : undefined;
     return fromSimpleFINSet(await fetchTransactions(connection.AccessURL, start, new Date(), ids));

@@ -4,19 +4,23 @@ import { Plus } from 'lucide-react';
 import type { BankProvider } from '@budgero/core/browser';
 import { Button } from '@shared/ui/button';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@shared/ui/tabs';
+import { ConnectPluggyCard } from './ConnectPluggyCard';
 import { ConnectSimpleFINCard } from './ConnectSimpleFINCard';
 import { EnableBankingSetupCard } from './EnableBankingSetupCard';
 
-function defaultRegion(): 'eu' | 'us' {
-  try {
-    const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
-    return zone.startsWith('Europe/') || zone.startsWith('Atlantic/') ? 'eu' : 'us';
-  } catch {
-    return 'us';
-  }
+function defaultProvider(): BankProvider {
+  const zone = Intl.DateTimeFormat().resolvedOptions().timeZone ?? '';
+  if (zone.startsWith('Europe/') || zone.startsWith('Atlantic/')) return 'enablebanking';
+  if (navigator.language.toLowerCase() === 'pt-br' || zone === 'America/Sao_Paulo') return 'pluggy';
+  return 'simplefin';
 }
 
-/** Offers whichever providers aren't connected yet; both can run side by side. */
+const providers = [
+  { id: 'simplefin', label: <Trans>US & Canada</Trans>, Card: ConnectSimpleFINCard },
+  { id: 'enablebanking', label: <Trans>Europe</Trans>, Card: EnableBankingSetupCard },
+  { id: 'pluggy', label: <Trans>Brazil</Trans>, Card: ConnectPluggyCard },
+] as const;
+
 export function ConnectBankCard({
   budgetId,
   connected = [],
@@ -25,47 +29,40 @@ export function ConnectBankCard({
   connected?: BankProvider[];
 }) {
   const [open, setOpen] = useState(false);
-  const hasSimpleFIN = connected.includes('simplefin');
-  const hasEnableBanking = connected.includes('enablebanking');
+  const available = providers.filter(({ id }) => !connected.includes(id));
+  if (!available.length) return null;
 
-  if (hasSimpleFIN && hasEnableBanking) return null;
-
-  if (hasSimpleFIN || hasEnableBanking) {
-    if (!open) {
-      return (
-        <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
-          <Plus className="h-3.5 w-3.5 mr-1.5" />
-          {hasSimpleFIN ? (
-            <Trans>Also connect European banks (Enable Banking)</Trans>
-          ) : (
-            <Trans>Also connect US & Canada banks (SimpleFIN)</Trans>
-          )}
-        </Button>
-      );
-    }
-    return hasSimpleFIN ? (
-      <EnableBankingSetupCard budgetId={budgetId} />
-    ) : (
-      <ConnectSimpleFINCard budgetId={budgetId} />
+  if (connected.length && !open) {
+    return (
+      <Button variant="outline" size="sm" onClick={() => setOpen(true)}>
+        <Plus className="h-3.5 w-3.5 mr-1.5" />
+        <Trans>Connect another provider</Trans>
+      </Button>
     );
   }
+  if (available.length === 1) {
+    const { Card } = available[0];
+    return <Card budgetId={budgetId} />;
+  }
 
+  const preferred = defaultProvider();
   return (
-    <Tabs defaultValue={defaultRegion()} className="space-y-3">
-      <TabsList className="grid w-full grid-cols-2">
-        <TabsTrigger value="us">
-          <Trans>US & Canada</Trans>
-        </TabsTrigger>
-        <TabsTrigger value="eu">
-          <Trans>Europe</Trans>
-        </TabsTrigger>
+    <Tabs
+      defaultValue={available.find(({ id }) => id === preferred)?.id ?? available[0].id}
+      className="space-y-3"
+    >
+      <TabsList className="flex w-full">
+        {available.map(({ id, label }) => (
+          <TabsTrigger key={id} value={id} className="flex-1">
+            {label}
+          </TabsTrigger>
+        ))}
       </TabsList>
-      <TabsContent value="us">
-        <ConnectSimpleFINCard budgetId={budgetId} />
-      </TabsContent>
-      <TabsContent value="eu">
-        <EnableBankingSetupCard budgetId={budgetId} />
-      </TabsContent>
+      {available.map(({ id, Card }) => (
+        <TabsContent key={id} value={id}>
+          <Card budgetId={budgetId} />
+        </TabsContent>
+      ))}
     </Tabs>
   );
 }

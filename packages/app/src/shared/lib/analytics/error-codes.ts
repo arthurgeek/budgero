@@ -115,7 +115,8 @@ export function toErrorCode(error: unknown, area: ErrorArea = 'app'): ErrorCode 
     }
     return byStatus;
   }
-  if (area === 'bank' && /SimpleFINError|EnableBankingError/.test(name)) return 'provider_error';
+  if (area === 'bank' && /SimpleFINError|EnableBankingError|PluggyError/.test(name))
+    return 'provider_error';
   return 'unknown';
 }
 

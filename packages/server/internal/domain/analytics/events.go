@@ -296,9 +296,8 @@ func MemberLeft() Event { return newEvent("member_left", nil) }
 // BankProvider is a bank data provider.
 type BankProvider struct{ v string }
 
-// BankProviderEnableBanking is the only provider routed through the server
-// relay (SimpleFIN is called from the client directly).
-var BankProviderEnableBanking = BankProvider{"enablebanking"}
+// BankProviderSharedRelay covers sessions that can serve both Enable Banking and Pluggy.
+var BankProviderSharedRelay = BankProvider{"shared_relay"}
 
 // BankRelayErrorCode says why a bank relay session failed.
 type BankRelayErrorCode struct{ v string }

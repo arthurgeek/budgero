@@ -1,4 +1,4 @@
-# EU bank sync: the opaque relay
+# Bank sync: the opaque relay
 
 European bank sync goes through [Enable Banking](https://enablebanking.com). Their API
 sends no CORS headers, so the browser can't call it directly. A normal proxy would
@@ -11,6 +11,11 @@ as its TLS library. It encrypts straight to `api.enablebanking.com`, then tunnel
 encrypted bytes over a WebSocket, using the [Wisp](https://github.com/MercuryWorkshop/wisp-protocol)
 protocol, to a relay built into the Budgero server. The relay pipes those bytes to
 port 443 and can't read them.
+
+Pluggy Passport in Brazil uses the same relay as Enable Banking. The browser exchanges
+personal credentials for an API key and reads accounts and transactions over TLS
+to `api.pluggy.ai:443`. The encrypted budget stores the credentials and selected
+connection IDs. The API key lives only for the current fetch.
 
 There are two layers of TLS:
 
@@ -125,7 +130,7 @@ A relay that swaps in its own certificate fails the in-browser handshake
 
 ## Guard rails
 
-- Only `api.enablebanking.com:443` over TCP can be dialed. Every other Wisp
+- Only `api.enablebanking.com:443` and `api.pluggy.ai:443` over TCP can be dialed. Every other Wisp
   CONNECT gets `CLOSE 0x48` (blocked).
 - Tickets are HMAC-signed with a key kept in memory and expire after 10 minutes.
   Each user gets 20 tickets, then one per minute, and 3 concurrent sockets.

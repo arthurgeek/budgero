@@ -24,6 +24,7 @@ import type {
   BankTransaction,
   EnableBankingConfig,
   EnableBankingSession,
+  PluggyConfig,
   SimpleFINTransaction,
 } from './types.js';
 
@@ -38,9 +39,11 @@ const SETTLE_DAYS = 7;
 const SOURCE_NAMESPACE: Record<BankProvider, string> = {
   simplefin: 'simplefin-v1',
   enablebanking: 'enablebanking-v1',
+  pluggy: 'pluggy-v1',
 };
 
 export const ENABLE_BANKING_API_URL = 'https://api.enablebanking.com';
+export const PLUGGY_API_URL = 'https://api.pluggy.ai';
 
 export function bankOperationId(
   budgetId: number,
@@ -158,7 +161,7 @@ export class BankSyncService {
     return this.queries.getConnection(budgetId, provider);
   }
 
-  /** Every provider connected for the budget: SimpleFIN and Enable Banking can coexist. */
+  /** Every provider connected for the budget. */
   listConnections(budgetId: number): BankConnection[] {
     return this.queries.listConnections(budgetId);
   }
@@ -166,6 +169,11 @@ export class BankSyncService {
   saveConnection(budgetId: number, accessUrl: string): BankConnection {
     this.queries.upsertConnection(budgetId, 'simplefin', accessUrl, '{}');
     return this.queries.getConnection(budgetId, 'simplefin')!;
+  }
+
+  savePluggyConnection(budgetId: number, config: PluggyConfig): BankConnection {
+    this.queries.upsertConnection(budgetId, 'pluggy', PLUGGY_API_URL, JSON.stringify(config));
+    return this.queries.getConnection(budgetId, 'pluggy')!;
   }
 
   /**

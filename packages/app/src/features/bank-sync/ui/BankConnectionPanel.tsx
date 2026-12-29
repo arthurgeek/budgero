@@ -3,11 +3,13 @@ import { useMemo, useState } from 'react';
 import { AlertTriangle, Link2, Loader2, RefreshCw, Settings2, Unplug } from 'lucide-react';
 import { toast } from 'sonner';
 import {
+  AccountTypeEnum,
   parseEnableBankingConfig,
   type BankConnection,
   type BankLink,
 } from '@budgero/core/browser';
 import { useAccounts } from '@entities/account/api/useAccounts';
+import { ACCOUNT_TYPES } from '@entities/account/model/accountTypes';
 import { getErrorMessage } from '@shared/lib/errors';
 import { cn } from '@shared/lib/utils';
 import { Alert, AlertDescription } from '@shared/ui/alert';
@@ -24,30 +26,34 @@ import {
   useUnlinkBankAccount,
 } from '../api/useBankSync';
 import { formatAccountNumber, formatBankAmount, formatSyncedAgo } from '../lib/format';
-import { providerName, type RemoteBankAccount } from '../lib/provider';
+import { pluggyConfig, providerName, type RemoteBankAccount } from '../lib/provider';
 import { describeAccessUrl } from '../lib/simplefin-client';
 import { BankFeedSettingsDialog } from './BankFeedSettingsDialog';
 import { BankReviewDialog } from './BankReviewDialog';
+import { ConnectPluggyCard } from './ConnectPluggyCard';
 import { EnableBankingBanksCard } from './EnableBankingBanksCard';
 import { LinkAccountDialog } from './LinkAccountDialog';
 
 const ONE_CENT_MILLI = 10;
 
 export function BankConnectionPanel({ connection }: { connection: BankConnection }) {
-  const { t } = useLingui();
+  const { t, i18n } = useLingui();
   const budgetId = connection.BudgetID;
   const { data: allLinks = [] } = useBankLinks(budgetId);
   const { data: allReviews = [] } = useBankReviews(budgetId);
   const { data: accounts = [] } = useAccounts(budgetId);
   const remote = useRemoteBankAccounts(connection);
   const isEnableBanking = connection.Provider === 'enablebanking';
+  const isPluggy = connection.Provider === 'pluggy';
   const ebConfig = parseEnableBankingConfig(connection);
   const provider = providerName(connection);
   const connectedTo = isEnableBanking
     ? [ebConfig?.appName || 'Enable Banking', ebConfig?.environment === 'SANDBOX' ? 'sandbox' : '']
         .filter(Boolean)
         .join(' · ')
-    : describeAccessUrl(connection.AccessURL);
+    : isPluggy
+      ? t`Open Finance`
+      : describeAccessUrl(connection.AccessURL);
   const sync = useRunBankSync();
   const disconnect = useDisconnectBank();
   const unlink = useUnlinkBankAccount();
@@ -55,6 +61,7 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
   const [configuring, setConfiguring] = useState<BankLink | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
+  const [editPluggy, setEditPluggy] = useState(false);
 
   const accountsById = useMemo(() => new Map(accounts.map((a) => [a.ID, a])), [accounts]);
   // Each provider gets its own panel; an account can still only be linked once overall.
@@ -100,7 +107,12 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
               )}
             </div>
           </div>
-          <div className="flex gap-2">
+          <div className="flex flex-wrap gap-2">
+            {isPluggy && (
+              <Button size="sm" variant="outline" onClick={() => setEditPluggy(!editPluggy)}>
+                {editPluggy ? <Trans>Cancel</Trans> : <Trans>Edit connections</Trans>}
+              </Button>
+            )}
             <Button
               size="sm"
               variant="outline"
@@ -142,11 +154,34 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
       )}
 
       {isEnableBanking && <EnableBankingBanksCard connection={connection} />}
+      {isPluggy && editPluggy && (
+        <ConnectPluggyCard
+          budgetId={budgetId}
+          existing={pluggyConfig(connection)}
+          onSaved={() => setEditPluggy(false)}
+        />
+      )}
+
+      {remote.data?.warnings?.length ? (
+        <Alert>
+          <AlertDescription className="whitespace-pre-line text-xs">
+            {remote.data.warnings.join('\n')}
+          </AlertDescription>
+        </Alert>
+      ) : null}
+
+      {remote.data?.errors.length ? (
+        <Alert variant="destructive">
+          <AlertDescription className="whitespace-pre-line text-xs">
+            {remote.data.errors.join('\n')}
+          </AlertDescription>
+        </Alert>
+      ) : null}
 
       <Card>
         <CardHeader className="pb-2">
           <CardTitle className="text-base">
-            <Trans>Bank accounts</Trans>
+            {isPluggy ? <Trans>Accounts and investments</Trans> : <Trans>Bank accounts</Trans>}
           </CardTitle>
         </CardHeader>
         <CardContent className="p-0">
@@ -160,6 +195,8 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
             <p className="px-4 pb-4 text-sm text-muted-foreground">
               {isEnableBanking ? (
                 <Trans>No accounts yet. Connect a bank above.</Trans>
+              ) : isPluggy ? (
+                <Trans>Check the connections you shared in Pluggy Passport.</Trans>
               ) : (
                 <Trans>No accounts yet. Connect a bank in SimpleFIN Bridge, then come back.</Trans>
               )}
@@ -169,7 +206,9 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
               {remoteAccounts.map((account) => {
                 const link = linksByRemote.get(account.id);
                 const local = link ? accountsById.get(link.AccountID) : undefined;
-                const bankBalance = account.balance ?? link?.LastBalance ?? null;
+                const bankBalance = isPluggy
+                  ? (link?.LastBalance ?? account.balance)
+                  : (account.balance ?? link?.LastBalance ?? null);
                 const cleared = local ? local.BalanceNative - (local.UnclearedNative ?? 0) : null;
                 const drift =
                   cleared === null || bankBalance === null ? 0 : Math.abs(bankBalance - cleared);
@@ -177,6 +216,18 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
                   <li key={account.id} className="flex items-center gap-3 px-4 py-2.5">
                     <div className="min-w-0 flex-1">
                       <div className="truncate text-sm font-medium">{account.name}</div>
+                      {account.accountType && (
+                        <div className="text-xs text-muted-foreground">
+                          {account.balanceOnly &&
+                          account.accountType === AccountTypeEnum.SAVINGS ? (
+                            <Trans>Reserved balance</Trans>
+                          ) : account.accountType === AccountTypeEnum.CREDIT ? (
+                            <Trans>Credit card</Trans>
+                          ) : (
+                            i18n._(ACCOUNT_TYPES[account.accountType].name)
+                          )}
+                        </div>
+                      )}
                       <div className="truncate text-xs text-muted-foreground">
                         {[
                           account.orgName,
@@ -206,15 +257,17 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
                     ) : null}
                     {link ? (
                       <>
-                        <Button
-                          size="icon"
-                          variant="ghost"
-                          className="h-7 w-7"
-                          aria-label={t`Bank feed settings`}
-                          onClick={() => setConfiguring(link)}
-                        >
-                          <Settings2 className="h-3.5 w-3.5" />
-                        </Button>
+                        {!account.balanceOnly && (
+                          <Button
+                            size="icon"
+                            variant="ghost"
+                            className="h-7 w-7"
+                            aria-label={t`Bank feed settings`}
+                            onClick={() => setConfiguring(link)}
+                          >
+                            <Settings2 className="h-3.5 w-3.5" />
+                          </Button>
+                        )}
                         <Button
                           size="sm"
                           variant="ghost"
@@ -282,7 +335,9 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
         description={
           isEnableBanking
             ? t`Links, pending reviews and the stored Enable Banking key are removed. Imported transactions stay. To fully revoke access, also delete the application in the Enable Banking control panel.`
-            : t`Links and pending reviews are removed. Imported transactions stay. To fully revoke access, also delete the app connection in SimpleFIN Bridge.`
+            : isPluggy
+              ? t`This removes your saved Pluggy credentials, links and pending reviews. Imported transactions stay. To revoke API access, also disable it in Pluggy Passport.`
+              : t`Links and pending reviews are removed. Imported transactions stay. To fully revoke access, also delete the app connection in SimpleFIN Bridge.`
         }
         confirmText={t`Disconnect`}
         variant="destructive"

@@ -3546,6 +3546,10 @@ msgctxt "mobile nav"
 msgid "Accounts"
 msgstr "Konton"
 
+#: src/features/bank-sync/ui/BankConnectionPanel.tsx
+msgid "Accounts and investments"
+msgstr "Konton och investeringar"
+
 #: src/pages/settings/ImportsPage.tsx
 msgid "Accounts Created"
 msgstr "Skapade konton"
@@ -4307,14 +4311,6 @@ msgstr "Redan planerat"
 #: src/pages/settings/CurrencySettingsPage.tsx
 msgid "Also add the reverse rate{0}"
 msgstr "Lägg även till den omvända kursen{0}"
-
-#: src/features/bank-sync/ui/ConnectBankCard.tsx
-msgid "Also connect European banks (Enable Banking)"
-msgstr "Anslut även europeiska banker (Enable Banking)"
-
-#: src/features/bank-sync/ui/ConnectBankCard.tsx
-msgid "Also connect US & Canada banks (SimpleFIN)"
-msgstr "Anslut även banker i USA och Kanada (SimpleFIN)"
 
 #: src/pages/admin/admin-users/InactiveUsersCard.tsx
 msgid "Also delete their Clerk accounts"
@@ -5398,6 +5394,10 @@ msgstr "Transaktionerna måste ligga på olika konton, gå åt motsatta håll oc
 msgid "Both transactions must be in different accounts with opposite directions."
 msgstr "Transaktionerna måste ligga på olika konton och gå åt motsatta håll."
 
+#: src/features/bank-sync/ui/ConnectBankCard.tsx
+msgid "Brazil"
+msgstr "Brasilien"
+
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Brazilian Real"
 msgstr "Brasiliansk real"
@@ -5894,6 +5894,7 @@ msgstr "Kanadensisk dollar"
 #: src/features/account-management/ui/ReconcileAccountDialog.tsx
 #: src/features/ai/ui/AICategorizeDialog.tsx
 #: src/features/ai/ui/receipt-scanner/ScanActions.tsx
+#: src/features/bank-sync/ui/BankConnectionPanel.tsx
 #: src/features/bank-sync/ui/BankFeedSettingsDialog.tsx
 #: src/features/bank-sync/ui/EnableBankingBanksCard.tsx
 #: src/features/bank-sync/ui/LinkAccountDialog.tsx
@@ -6448,6 +6449,10 @@ msgstr "Kontrollera att servern går att nå och att du har administratörsbehö
 msgid "Check that you are signed in to Google Play on this phone."
 msgstr "Kontrollera att du är inloggad i Google Play på den här telefonen."
 
+#: src/features/bank-sync/ui/BankConnectionPanel.tsx
+msgid "Check the connections you shared in Pluggy Passport."
+msgstr "Kontrollera anslutningarna som du har delat i Pluggy Passport."
+
 #: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Check the server logs."
 msgstr "Kontrollera serverns loggar."
@@ -6455,6 +6460,10 @@ msgstr "Kontrollera serverns loggar."
 #: src/pages/admin/ReleaseEmailSection.tsx
 msgid "Check the server logs. Sending again is safe: users who got it are skipped."
 msgstr "Kontrollera serverns loggar. Det går bra att skicka igen: användare som redan har fått mejlet hoppas över."
+
+#: src/features/bank-sync/lib/pluggy.ts
+msgid "Check your API credentials and shared connections in Pluggy Passport."
+msgstr "Kontrollera dina API-uppgifter och delade anslutningar i Pluggy Passport."
 
 #: src/pages/settings/components/EmailSettingsCard.tsx
 msgid "Check your connection and try again."
@@ -6888,6 +6897,14 @@ msgstr "Klicka för att stoppa"
 msgid "Click your budget name in the top-left corner and select <0>Export Budget</0>, then save the ZIP file"
 msgstr "Klicka på budgetens namn i övre vänstra hörnet, välj <0>Export Budget</0> och spara sedan ZIP-filen"
 
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Client ID"
+msgstr "Client ID"
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Client Secret"
+msgstr "Client Secret"
+
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 msgid "Climbing gym"
 msgstr "Klätterhall"
@@ -7168,6 +7185,14 @@ msgstr "ANSLUT"
 msgid "Connect a device"
 msgstr "Anslut en enhet"
 
+#: src/features/bank-sync/ui/ConnectBankCard.tsx
+msgid "Connect another provider"
+msgstr "Anslut en annan leverantör"
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Connect Brazilian banks with Pluggy Passport"
+msgstr "Anslut brasilianska banker med Pluggy Passport"
+
 #: src/pages/onboarding/steps/YnabImportStep.tsx
 msgid "CONNECT DIRECTLY"
 msgstr "ANSLUT DIREKT"
@@ -7228,6 +7253,10 @@ msgstr "Ansluten via YNAB:s API · "
 msgid "Connected to {connectedTo}"
 msgstr "Ansluten till {connectedTo}"
 
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Connected to Pluggy Passport"
+msgstr "Ansluten till Pluggy Passport"
+
 #: src/features/bank-sync/ui/ConnectSimpleFINCard.tsx
 msgid "Connected to SimpleFIN"
 msgstr "Ansluten till SimpleFIN"
@@ -7247,6 +7276,10 @@ msgstr "Anslutning"
 #: src/pages/settings/ai/useAISettingsState.ts
 msgid "Connection failed"
 msgstr "Anslutningen misslyckades"
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Connection IDs (itemId)"
+msgstr "Anslutnings-ID (itemId)"
 
 #: src/shared/model/nav-registry.ts
 msgctxt "settings-section"
@@ -7661,6 +7694,10 @@ msgstr "Kunde inte uppdatera betalningshistoriken"
 msgid "Couldn’t check the code. Try again in a moment."
 msgstr "Det gick inte att kontrollera koden. Försök igen om en stund."
 
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Couldn't connect to Pluggy Passport"
+msgstr "Kunde inte ansluta till Pluggy Passport"
+
 #: src/features/bank-sync/ui/ConnectSimpleFINCard.tsx
 msgid "Couldn't connect to SimpleFIN"
 msgstr "Det gick inte att ansluta till SimpleFIN"
@@ -7714,6 +7751,15 @@ msgstr "Det gick inte att läsa in banker från Enable Banking"
 msgid "Couldn't load inactive users"
 msgstr "Det gick inte att läsa in inaktiva användare"
 
+#: src/features/bank-sync/lib/pluggy.ts
+msgid "Couldn't load investments from one of your Pluggy connections."
+msgstr "Kunde inte läsa in investeringar från en av dina Pluggy-anslutningar."
+
+#. placeholder {0}: account.name
+#: src/features/bank-sync/lib/pluggy.ts
+msgid "Couldn't load reserved balances for {0}."
+msgstr "Kunde inte läsa in reserverade belopp för {0}."
+
 #: src/pages/admin/SelfHostInstallsSection.tsx
 msgid "Couldn’t load self-host installs."
 msgstr "Det gick inte att läsa in installationer i egen drift."
@@ -7733,6 +7779,10 @@ msgstr "Det gick inte att nå Budgero för att kontrollera koden. Kontrollera di
 #: src/features/bank-sync/lib/enable-banking/client.ts
 msgid "Couldn't reach Enable Banking through the Budgero relay. Check your connection and try again."
 msgstr "Det gick inte att nå Enable Banking via Budgeros reläserver. Kontrollera din anslutning och försök igen."
+
+#: src/features/bank-sync/lib/pluggy.ts
+msgid "Couldn't reach Pluggy through the Budgero relay. Try again."
+msgstr "Kunde inte nå Pluggy via Budgeros relä. Försök igen."
 
 #: src/features/bank-sync/lib/simplefin-client.ts
 msgid "Couldn't reach SimpleFIN. Check your connection and try again."
@@ -7844,6 +7894,10 @@ msgstr "Skapa ”Min översikt”"
 #: src/pages/custom-dashboards/components/AddToDashboardDialog.tsx
 msgid "Create a dashboard first."
 msgstr "Skapa en översikt först."
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Create a free account in <0>Pluggy Passport <1/></0>. Verify your CPF by connecting a bank account in your name."
+msgstr "Skapa ett kostnadsfritt konto i <0>Pluggy Passport <1/></0>. Verifiera ditt CPF genom att ansluta ett bankkonto i ditt namn."
 
 #: src/features/bank-sync/ui/EnableBankingSetupCard.tsx
 msgid "Create a free account in the <0>Enable Banking control panel</0>."
@@ -8030,6 +8084,7 @@ msgstr "Det gick inte att skapa"
 msgid "Credit"
 msgstr "Kredit"
 
+#: src/features/bank-sync/ui/BankConnectionPanel.tsx
 #: src/features/demo-budget/lib/seed-demo-budget.ts
 #: src/pages/onboarding/onboarding-data.ts
 msgid "Credit card"
@@ -9435,6 +9490,10 @@ msgstr "Redigera kategori"
 #: src/pages/explorer-page/SqlQuestionView.tsx
 msgid "Edit chart"
 msgstr "Redigera diagram"
+
+#: src/features/bank-sync/ui/BankConnectionPanel.tsx
+msgid "Edit connections"
+msgstr "Redigera anslutningar"
 
 #: src/features/reports/ui/notebook/ExpressionEditor.tsx
 msgid "Edit custom column"
@@ -12132,8 +12191,8 @@ msgid "Import transactions from {formats} files and manage previous imports."
 msgstr "Importera transaktioner från filer ({formats}) och hantera tidigare importer."
 
 #: src/pages/settings/bank-sync/BankSyncPage.tsx
-msgid "Import transactions from your banks through SimpleFIN Bridge (US and Canada) or Enable Banking (Europe)."
-msgstr "Importera transaktioner från dina banker via SimpleFIN Bridge (USA och Kanada) eller Enable Banking (Europa)."
+msgid "Import transactions from your banks through SimpleFIN Bridge (US and Canada), Enable Banking (Europe) or Pluggy Passport (Brazil)."
+msgstr "Importera transaktioner från dina banker via SimpleFIN Bridge (USA och Kanada), Enable Banking (Europa) eller Pluggy Passport (Brasilien)."
 
 #: src/pages/settings/ImportsPage.tsx
 msgid "Import undone"
@@ -12212,9 +12271,21 @@ msgstr "I ett mått placeras fält inuti en aggregering, till exempel Sum([Amoun
 msgid "In a question, select a bar, slice or table value to see those transactions, zoom in by month or break it down further. In the Ledger report, select an amount to list its transactions."
 msgstr "I en fråga väljer du en stapel, en sektor eller ett tabellvärde för att se transaktionerna, zooma in per månad eller dela upp ytterligare. I rapporten Kassabok väljer du ett belopp för att lista dess transaktioner."
 
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "In Acesso via API, select the connections to share and choose “Criar acesso”. Save your Client ID and Client Secret. Passport shows the secret only once."
+msgstr "Under Acesso via API väljer du vilka anslutningar du vill dela och klickar på ”Criar acesso”. Spara ditt Client ID och Client Secret. Passport visar hemligheten bara en gång."
+
 #: src/features/transactions/ui/desktop-table/InlineTransactionRow.tsx
 msgid "In budget ({conversionTargetCurrency}), edit to use your own rate"
 msgstr "I budgetvalutan ({conversionTargetCurrency}). Ändra för att ange en egen kurs."
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "In Carteira, select “Conectar minha conta” to add each bank you want to sync. Approve access in your bank’s app or website and wait until you return to Passport."
+msgstr "Välj ”Conectar minha conta” i Carteira för att lägga till varje bank som du vill synkronisera. Godkänn åtkomsten i bankens app eller på bankens webbplats och vänta tills du kommer tillbaka till Passport."
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "In Conexões na API, wait for “Disponível na API” and copy each bank’s itemId. Enter the IDs and your credentials below, then select “Verify and save”."
+msgstr "Vänta tills ”Disponível na API” visas under Conexões na API och kopiera varje banks itemId. Ange ID:n och dina inloggningsuppgifter nedan och välj ”Kontrollera och spara”."
 
 #: src/features/account-management/ui/InterestRateScheduleEditor.tsx
 msgid "In effect today: {currentRate}%"
@@ -13135,6 +13206,10 @@ msgstr "Läs mer"
 msgid "Learn more about Budgero or get in touch with the team."
 msgstr "Läs mer om Budgero eller kontakta teamet."
 
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Leave blank to keep the saved secret"
+msgstr "Lämna tomt för att behålla den sparade hemligheten"
+
 #: src/features/budget-sharing/ui/RedeemInviteDialog.tsx
 msgid "leave blank to use cached password"
 msgstr "lämna tomt för att använda sparat lösenord"
@@ -13263,6 +13338,7 @@ msgid "Linear trend (OLS)"
 msgstr "Linjär trend (OLS)"
 
 #: src/features/bank-sync/ui/BankConnectionPanel.tsx
+#: src/features/bank-sync/ui/LinkAccountDialog.tsx
 #: src/features/transactions/ui/BulkTransferDialog.tsx
 msgid "Link"
 msgstr "Länka"
@@ -14947,6 +15023,10 @@ msgstr "Inga konton hittades"
 msgid "No accounts found."
 msgstr "Inga konton hittades."
 
+#: src/features/bank-sync/api/useBankSync.ts
+msgid "No accounts found. Check your connections in Pluggy Passport."
+msgstr "Inga konton hittades. Kontrollera dina anslutningar i Pluggy Passport."
+
 #. placeholder {0}: accountQuery.trim()
 #. placeholder {0}: query.trim()
 #: src/app/layout/desktop-shell/AccountsList.tsx
@@ -16342,6 +16422,10 @@ msgstr "Öppna databasutforskaren"
 msgid "Open Developer Settings, then find Personal Access Tokens."
 msgstr "Öppna Developer Settings och leta upp Personal Access Tokens."
 
+#: src/features/bank-sync/ui/BankConnectionPanel.tsx
+msgid "Open Finance"
+msgstr "Open Finance"
+
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Open Imports"
 msgstr "Öppna importer"
@@ -17587,6 +17671,35 @@ msgstr "Vänta medan vi initierar om med ditt nya lösenord…"
 #: src/pages/settings/DataManagementPage.tsx
 msgid "Please wait while we restore your data..."
 msgstr "Vänta medan vi återställer dina data…"
+
+#: src/features/bank-sync/lib/provider.ts
+msgid "Pluggy Passport"
+msgstr "Pluggy Passport"
+
+#: src/features/bank-sync/lib/provider.ts
+msgid "Pluggy Passport credentials are missing. Reconnect bank sync."
+msgstr "Inloggningsuppgifter för Pluggy Passport saknas. Konfigurera banksynkroniseringen igen."
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Pluggy Passport is free for personal use with your own accounts. Budgero uses read-only access through Open Finance to import balances and transactions."
+msgstr "Pluggy Passport är gratis för privat bruk med dina egna konton. Budgero importerar saldon och transaktioner via Open Finance med enbart läsbehörighet."
+
+#. placeholder {0}: response.status
+#: src/features/bank-sync/lib/pluggy.ts
+msgid "Pluggy request failed ({0})."
+msgstr "Begäran till Pluggy misslyckades ({0})."
+
+#: src/features/bank-sync/lib/pluggy.ts
+msgid "Pluggy returned incomplete data. Try again later."
+msgstr "Pluggy returnerade ofullständiga uppgifter. Försök igen senare."
+
+#: src/features/bank-sync/ui/LinkAccountDialog.tsx
+msgid "Pluggy shares the balance for this account. Sync updates the reported balance. Reconcile the account to apply changes to your register."
+msgstr "Pluggy uppger saldot för det här kontot. Synkroniseringen uppdaterar det rapporterade saldot. Stäm av kontot för att föra in ändringarna i registret."
+
+#: src/features/bank-sync/lib/pluggy.ts
+msgid "Pluggy's request limit was reached. Try again later."
+msgstr "Gränsen för antalet förfrågningar till Pluggy har nåtts. Försök igen senare."
 
 #: src/pages/settings/AppearancePage.tsx
 msgid "Poppins"
@@ -18993,6 +19106,10 @@ msgstr "Anropets innehåll"
 msgid "Requesting..."
 msgstr "Begär…"
 
+#: src/features/bank-sync/ui/BankConnectionPanel.tsx
+msgid "Reserved balance"
+msgstr "Reserverat saldo"
+
 #: src/features/budget-management/ui/create-budget-form/RestoreBackupTab.tsx
 #: src/features/budget-management/ui/create-budget-form/YnabImportTab.tsx
 #: src/pages/dashboard/HomeDashboard.tsx
@@ -20196,10 +20313,6 @@ msgstr "Välj"
 msgid "Select {0}"
 msgstr "Markera {0}"
 
-#: src/features/import/ui/steps/configure/MappingTab.tsx
-#~ msgid "Select {field} column"
-#~ msgstr "Välj kolumn för {field}"
-
 #: src/pages/budgeting/BudgetingPage.mobile.tsx
 msgid "Select a budget to get started."
 msgstr "Välj en budget för att komma igång."
@@ -20543,6 +20656,10 @@ msgstr "Skickat från {0}"
 #: src/features/transactions/ui/split-transfer/SplitTransferFields.tsx
 msgid "Sent from {0} ({1})"
 msgstr "Skickat från {0} ({1})"
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Separate multiple IDs with commas"
+msgstr "Separera flera ID:n med kommatecken"
 
 #: src/features/reports/ui/notebook/viz/ChartQuickBar.tsx
 msgid "Series"
@@ -22443,6 +22560,10 @@ msgstr "Det är hela metoden: när pengar kommer in ger du dem en uppgift här."
 msgid "The access key is stored encrypted inside this budget and syncs to your devices. Anyone you share this budget with can sync it too."
 msgstr "Åtkomstnyckeln sparas krypterad i den här budgeten och synkas till dina enheter. Alla du delar budgeten med kan också synka den."
 
+#: src/features/bank-sync/model/run-bank-sync.ts
+msgid "The account balance or currency couldn't be verified."
+msgstr "Det gick inte att verifiera kontots saldo eller valuta."
+
 #: src/pages/accounts/AccountPage.tsx
 msgid "The account you're looking for doesn't exist or has been deleted."
 msgstr "Kontot du letar efter finns inte eller har tagits bort."
@@ -23301,6 +23422,10 @@ msgstr "Påminnelsen går inte att hoppa över – ladda ner en säkerhetskopia 
 #: src/pages/settings/ImportsPage.tsx
 msgid "This removes the history entry only. Your transactions remain untouched."
 msgstr "Det här tar bara bort posten i historiken. Dina transaktioner påverkas inte."
+
+#: src/features/bank-sync/ui/BankConnectionPanel.tsx
+msgid "This removes your saved Pluggy credentials, links and pending reviews. Imported transactions stay. To revoke API access, also disable it in Pluggy Passport."
+msgstr "Dina sparade Pluggy-uppgifter, länkar och väntande granskningar tas bort. Importerade transaktioner finns kvar. Inaktivera även API-åtkomsten i Pluggy Passport för att återkalla den."
 
 #. placeholder {0}: source.categoryName
 #: src/features/transactions/ui/ConvertToTransferDialog.tsx
@@ -24986,6 +25111,7 @@ msgstr "Fordon, samlarobjekt och andra värdefulla tillgångar"
 msgid "Verify account balances"
 msgstr "Kontrollera kontosaldon"
 
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
 #: src/features/bank-sync/ui/EnableBankingSetupCard.tsx
 msgid "Verify and save"
 msgstr "Kontrollera och spara"
@@ -26272,6 +26398,10 @@ msgstr "I dina kategorier finns {0} och det räcker inte. Resten kräver nya ink
 #: src/pages/dashboard/HomeDashboard.tsx
 msgid "Your changes to the home page are removed and it shows the default cards again. You can undo this."
 msgstr "Dina ändringar av startsidan tas bort och standardkorten visas igen. Du kan ångra det här."
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Your Client ID and Client Secret are stored encrypted inside this budget. Requests are encrypted from this browser all the way to Pluggy. Budgero's relay only forwards traffic it can't read. Anyone you share this budget with can sync it too."
+msgstr "Ditt Client ID och Client Secret lagras krypterade i den här budgeten. Förfrågningar är krypterade hela vägen från den här webbläsaren till Pluggy. Budgeros relä vidarebefordrar bara trafik som det inte kan läsa. Alla som du delar budgeten med kan också synkronisera den."
 
 #: src/pages/settlement/SettlementPage.tsx
 msgid "Your consent could not be recorded. Check your connection."

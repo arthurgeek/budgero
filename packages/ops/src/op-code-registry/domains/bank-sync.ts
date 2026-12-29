@@ -7,6 +7,7 @@ import type {
   BankSyncRecordInput,
   EnableBankingConfig,
   EnableBankingSession,
+  PluggyConfig,
 } from '@budgero/core/browser';
 import { S, type OpCodeEntry } from '../shared';
 
@@ -16,6 +17,11 @@ export const bankSyncOps = {
   'bankSync.saveConnection': {
     execute: async (args) =>
       S().bankSync.saveConnection(args.budgetId as number, args.accessUrl as string),
+    invalidates: BANK_SYNC_KEYS,
+  },
+  'bankSync.savePluggyConnection': {
+    execute: async (args) =>
+      S().bankSync.savePluggyConnection(args.budgetId as number, args.config as PluggyConfig),
     invalidates: BANK_SYNC_KEYS,
   },
   'bankSync.saveEnableBankingConnection': {

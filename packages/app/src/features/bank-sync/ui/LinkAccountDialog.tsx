@@ -69,7 +69,7 @@ export function LinkAccountDialog({
   );
   const { data: latest } = useSpaceQuery<string | null>({
     key: ['bankSync', 'latestTransaction', accountId ?? 0],
-    enabled: mode === 'existing' && accountId !== null,
+    enabled: !remote?.balanceOnly && mode === 'existing' && accountId !== null,
     queryFn: (services) => services.bankSync.latestTransactionDate(accountId!),
   });
 
@@ -103,7 +103,7 @@ export function LinkAccountDialog({
         requests: [
           {
             remote,
-            importFrom,
+            importFrom: remote.balanceOnly ? daysAgo(0) : importFrom,
             target:
               mode === 'existing'
                 ? { kind: 'existing', accountId: accountId! }
@@ -216,7 +216,15 @@ export function LinkAccountDialog({
             </div>
           )}
 
-          <div className="space-y-1.5">
+          {remote.balanceOnly && (
+            <p className="text-xs text-muted-foreground">
+              <Trans>
+                Pluggy shares the balance for this account. Sync updates the reported balance.
+                Reconcile the account to apply changes to your register.
+              </Trans>
+            </p>
+          )}
+          <div className="space-y-1.5" hidden={remote.balanceOnly}>
             <Label>
               <Trans>Import transactions from</Trans>
             </Label>
@@ -245,7 +253,13 @@ export function LinkAccountDialog({
             <Trans>Cancel</Trans>
           </Button>
           <Button onClick={submit} disabled={!canSubmit}>
-            {link.isPending ? <Trans>Linking…</Trans> : <Trans>Link and import</Trans>}
+            {link.isPending ? (
+              <Trans>Linking…</Trans>
+            ) : remote.balanceOnly ? (
+              <Trans>Link</Trans>
+            ) : (
+              <Trans>Link and import</Trans>
+            )}
           </Button>
         </DialogFooter>
       </DialogContent>

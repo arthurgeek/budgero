@@ -39,6 +39,7 @@ export function isSupportedBankCurrency(code: string): boolean {
 }
 
 export function guessAccountType(remote: RemoteBankAccount): AccountTypeEnum {
+  if (remote.accountType) return remote.accountType;
   const name = `${remote.name} ${remote.orgName}`.toLowerCase();
   if (/mortgage/.test(name)) return AccountTypeEnum.MORTGAGE;
   if (/loan|auto|student/.test(name)) return AccountTypeEnum.LOAN;
@@ -127,13 +128,9 @@ export async function linkAccounts(
     throw error;
   }
   const fetched = new Map(set.accounts.map((account) => [account.id, account]));
-  // Enable Banking accounts are listed from the session without balances or
-  // history, so an account the bank didn't return can't get a correct opening
-  // balance. Skip it, link the rest, and say which one is missing.
+  // A failed account fetch can't give a correct opening balance. Skip it and link the rest.
   const skipped =
-    connection.Provider === 'enablebanking'
-      ? requests.filter((r) => !fetched.has(r.remote.id))
-      : [];
+    connection.Provider !== 'simplefin' ? requests.filter((r) => !fetched.has(r.remote.id)) : [];
   const linkable = requests.filter((r) => !skipped.includes(r));
   const skippedErrors = skipped.map(({ remote }) => missingAccountMessage(remote));
   if (!linkable.length) {
@@ -187,7 +184,7 @@ export async function linkAccounts(
         balance: openingBalance(remote, request.importFrom),
         metadata: {},
         onBudget: definition?.budgetType !== 'always-off',
-        initialBalanceDate: dayBefore(request.importFrom),
+        initialBalanceDate: remote.balanceOnly ? daysAgo(0) : dayBefore(request.importFrom),
         link,
       },
       meta: { label: 'bank-sync' },
