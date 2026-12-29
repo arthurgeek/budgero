@@ -2,6 +2,7 @@ import { t } from '@lingui/core/macro';
 import { useMutation, useQuery, useQueryClient, type QueryClient } from '@tanstack/react-query';
 import {
   parseEnableBankingConfig,
+  parsePluggyPassports,
   type BankConnection,
   type BankFeedSettings,
   type BankLink,
@@ -23,7 +24,7 @@ import {
   type EnableBankingApplication,
 } from '../lib/enable-banking/client';
 import type { EnableBankingCredentials } from '../lib/enable-banking/jwt';
-import { fetchRemoteAccounts, pluggyConfig } from '../lib/provider';
+import { fetchRemoteAccounts } from '../lib/provider';
 import { fetchPluggyAccounts } from '../lib/pluggy';
 import { claimSetupToken } from '../lib/simplefin-client';
 import { navigatePopup, waitForBankCallback } from '../model/bank-auth-popup';
@@ -66,8 +67,12 @@ function remoteAccountKey(connection: BankConnection | undefined) {
   const key = ['bankRemoteAccounts', connection?.Provider, connection?.AccessURL];
   if (connection?.Provider !== 'pluggy') return [...key, connection?.ConfigJSON];
   // The query cache should never contain the Passport client secret.
-  const config = pluggyConfig(connection);
-  return [...key, connection.BudgetID, config?.clientId, config?.itemIds];
+  const passports = parsePluggyPassports(connection);
+  return [
+    ...key,
+    connection.BudgetID,
+    passports.map(({ clientId, itemIds, name }) => ({ clientId, itemIds, name })),
+  ];
 }
 
 /** SimpleFIN calls spend Bridge quota, so this is cached for the session. */
@@ -99,17 +104,35 @@ export function useConnectPluggy() {
   const runtime = useRuntime();
   const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: async ({ budgetId, config }: { budgetId: number; config: PluggyConfig }) => {
+    mutationFn: async ({
+      budgetId,
+      config,
+      previousClientId,
+    }: {
+      budgetId: number;
+      config: PluggyConfig;
+      previousClientId?: string;
+    }) => {
+      const existing = parsePluggyPassports(
+        runtime.services().bankSync.getConnection(budgetId, 'pluggy')
+      );
+      if (existing.some((p) => p.clientId === config.clientId && p.clientId !== previousClientId)) {
+        throw new Error(t`This Passport is already connected. Edit it to change its connections.`);
+      }
       const accounts = await fetchPluggyAccounts(config);
       if (accounts.errors.length) throw new Error(accounts.errors.join('\n'));
       if (!accounts.accounts.length)
         throw new Error(t`No accounts found. Check your connections in Pluggy Passport.`);
       const connection = await executeSpaceMutation<BankConnection>(runtime, {
         op: 'bankSync.savePluggyConnection',
-        payload: { budgetId, config },
+        payload: { budgetId, config, ...(previousClientId ? { previousClientId } : {}) },
         meta: { label: 'bank-sync', skipUndo: true },
       });
-      queryClient.setQueryData(remoteAccountKey(connection), accounts);
+      if (parsePluggyPassports(connection).length === 1) {
+        queryClient.setQueryData(remoteAccountKey(connection), accounts);
+      } else {
+        await queryClient.invalidateQueries({ queryKey: ['bankRemoteAccounts', 'pluggy'] });
+      }
       return connection;
     },
   });

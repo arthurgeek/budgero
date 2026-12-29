@@ -124,6 +124,22 @@ export function fromSimpleFINTransaction(transaction: SimpleFINTransaction): Ban
   };
 }
 
+export function parsePluggyPassports(connection: BankConnection | null): PluggyConfig[] {
+  if (connection?.Provider !== 'pluggy') return [];
+  try {
+    const config = JSON.parse(connection.ConfigJSON);
+    // Older budgets stored one Passport directly in ConfigJSON.
+    const passports: PluggyConfig[] = Array.isArray(config?.passports)
+      ? config.passports
+      : [config];
+    return passports.filter(
+      (p) => p?.clientId && p.clientSecret && Array.isArray(p.itemIds) && p.itemIds.length
+    );
+  } catch {
+    return [];
+  }
+}
+
 export function parseEnableBankingConfig(
   connection: Pick<BankConnection, 'Provider' | 'ConfigJSON'> | null | undefined
 ): EnableBankingConfig | null {
@@ -171,8 +187,21 @@ export class BankSyncService {
     return this.queries.getConnection(budgetId, 'simplefin')!;
   }
 
-  savePluggyConnection(budgetId: number, config: PluggyConfig): BankConnection {
-    this.queries.upsertConnection(budgetId, 'pluggy', PLUGGY_API_URL, JSON.stringify(config));
+  savePluggyConnection(
+    budgetId: number,
+    config: PluggyConfig,
+    previousClientId = config.clientId
+  ): BankConnection {
+    const passports = parsePluggyPassports(this.getConnection(budgetId, 'pluggy'));
+    const index = passports.findIndex((p) => p.clientId === previousClientId);
+    if (index < 0) passports.push(config);
+    else passports[index] = config;
+    this.queries.upsertConnection(
+      budgetId,
+      'pluggy',
+      PLUGGY_API_URL,
+      JSON.stringify(passports.length === 1 ? passports[0] : { passports })
+    );
     return this.queries.getConnection(budgetId, 'pluggy')!;
   }
 

@@ -3883,6 +3883,10 @@ msgstr "Notiz hinzufügen"
 msgid "Add participant"
 msgstr "Beteiligte Person hinzufügen"
 
+#: src/features/bank-sync/ui/BankConnectionPanel.tsx
+msgid "Add Passport"
+msgstr "Passport hinzufügen"
+
 #: src/features/account-management/ui/InterestRateScheduleEditor.tsx
 msgid "Add rate change"
 msgstr "Zinsänderung hinzufügen"
@@ -16942,6 +16946,14 @@ msgstr "{partly} teilweise ausgeglichen; noch nichts vollständig ausgeglichen."
 msgid "Parts of this settlement could not be read, so it can't be changed here. Update Budgero on all devices."
 msgstr "Teile dieses Ausgleichs konnten nicht gelesen werden, daher kann er hier nicht geändert werden. Aktualisiere Budgero auf allen Geräten."
 
+#: src/features/bank-sync/lib/provider.ts
+msgid "Passport {number}"
+msgstr "Passport {number}"
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Passport name (optional)"
+msgstr "Name des Passports (optional)"
+
 #: src/pages/admin/SelfHostAdminUsers.tsx
 #: src/pages/auth/AuthPage.tsx
 msgid "Password"
@@ -23350,6 +23362,10 @@ msgstr "Diese Seite konnte nicht angezeigt werden"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "This page groups your accounts by type with their balances, and Net Worth is what you own minus what you owe. Open an account to see and add its transactions."
 msgstr "Diese Seite gruppiert deine Konten nach Art mit ihren Salden, und das Nettovermögen ist, was du besitzt, minus was du schuldest. Öffne ein Konto, um seine Transaktionen zu sehen und hinzuzufügen."
+
+#: src/features/bank-sync/api/useBankSync.ts
+msgid "This Passport is already connected. Edit it to change its connections."
+msgstr "Dieser Passport ist bereits verbunden. Bearbeite ihn, um seine Verbindungen zu ändern."
 
 #: src/pages/warranties/WarrantiesPage.tsx
 msgid "This PDF can't be read"

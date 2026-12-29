@@ -3883,6 +3883,10 @@ msgstr "Lägg till anteckning"
 msgid "Add participant"
 msgstr "Lägg till deltagare"
 
+#: src/features/bank-sync/ui/BankConnectionPanel.tsx
+msgid "Add Passport"
+msgstr "Lägg till Passport"
+
 #: src/features/account-management/ui/InterestRateScheduleEditor.tsx
 msgid "Add rate change"
 msgstr "Lägg till ränteändring"
@@ -16942,6 +16946,14 @@ msgstr "Delvis uppgjort i {partly}; inget helt uppgjort än."
 msgid "Parts of this settlement could not be read, so it can't be changed here. Update Budgero on all devices."
 msgstr "Delar av den här avräkningen kunde inte läsas, så den kan inte ändras här. Uppdatera Budgero på alla enheter."
 
+#: src/features/bank-sync/lib/provider.ts
+msgid "Passport {number}"
+msgstr "Passport {number}"
+
+#: src/features/bank-sync/ui/ConnectPluggyCard.tsx
+msgid "Passport name (optional)"
+msgstr "Namn på Passport (valfritt)"
+
 #: src/pages/admin/SelfHostAdminUsers.tsx
 #: src/pages/auth/AuthPage.tsx
 msgid "Password"
@@ -23350,6 +23362,10 @@ msgstr "Sidan kunde inte visas"
 #: src/features/page-guides/ui/guide-content.tsx
 msgid "This page groups your accounts by type with their balances, and Net Worth is what you own minus what you owe. Open an account to see and add its transactions."
 msgstr "Den här sidan grupperar dina konton efter typ med deras saldon. Nettoförmögenhet är det du äger minus det du är skyldig. Öppna ett konto för att se och lägga till dess transaktioner."
+
+#: src/features/bank-sync/api/useBankSync.ts
+msgid "This Passport is already connected. Edit it to change its connections."
+msgstr "Detta Passport är redan anslutet. Redigera det för att ändra anslutningarna."
 
 #: src/pages/warranties/WarrantiesPage.tsx
 msgid "This PDF can't be read"

@@ -23,6 +23,7 @@ export function ConnectPluggyCard({
 }) {
   const { t } = useLingui();
   const connect = useConnectPluggy();
+  const [name, setName] = useState(existing?.name ?? '');
   const [clientId, setClientId] = useState(existing?.clientId ?? '');
   const [clientSecret, setClientSecret] = useState('');
   const [items, setItems] = useState(existing?.itemIds.join(', ') ?? '');
@@ -36,7 +37,13 @@ export function ConnectPluggyCard({
     try {
       await connect.mutateAsync({
         budgetId,
-        config: { clientId: clientId.trim(), clientSecret: secret, itemIds },
+        previousClientId: existing?.clientId,
+        config: {
+          clientId: clientId.trim(),
+          clientSecret: secret,
+          itemIds,
+          ...(name.trim() ? { name: name.trim() } : {}),
+        },
       });
       track('bank_connect_finished', { provider: 'pluggy', outcome: 'ok', error_code: 'none' });
       toast.success(t`Connected to Pluggy Passport`);
@@ -109,6 +116,18 @@ export function ConnectPluggyCard({
             void submit();
           }}
         >
+          <div className="space-y-1.5">
+            <Label htmlFor="pluggy-name">
+              <Trans>Passport name (optional)</Trans>
+            </Label>
+            <Input
+              id="pluggy-name"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              disabled={connect.isPending}
+              maxLength={60}
+            />
+          </div>
           <div className="space-y-1.5">
             <Label htmlFor="pluggy-client-id">
               <Trans>Client ID</Trans>

@@ -3,11 +3,11 @@ import {
   fromDecimalString,
   fromSimpleFINTransaction,
   parseEnableBankingConfig,
+  parsePluggyPassports,
   type BankConnection,
   type BankLink,
   type BankTransaction,
   type AccountTypeEnum,
-  type PluggyConfig,
   type EnableBankingConfig,
   type EnableBankingSession,
   type SimpleFINAccount,
@@ -32,6 +32,7 @@ export interface RemoteBankAccount {
   orgName: string;
   currency: string;
   accountType?: AccountTypeEnum;
+  passportName?: string;
   /** A valuation rather than a transaction feed. */
   balanceOnly?: boolean;
   /** IBAN or other bank account number, when the provider supplies one. */
@@ -56,27 +57,38 @@ export function providerName(connection: Pick<BankConnection, 'Provider'>): stri
   return connection.Provider === 'enablebanking' ? 'Enable Banking' : 'SimpleFIN';
 }
 
-export function pluggyConfig(connection: BankConnection): PluggyConfig | undefined {
-  try {
-    const config = JSON.parse(connection.ConfigJSON) as PluggyConfig;
-    if (
-      config?.clientId &&
-      config.clientSecret &&
-      Array.isArray(config.itemIds) &&
-      config.itemIds.length
-    ) {
-      return config;
-    }
-  } catch {
-    // Never expose the raw configuration in a parsing error.
-  }
-  return undefined;
+export function passportName(name: string | undefined, index: number) {
+  const number = index + 1;
+  return name || t`Passport ${number}`;
 }
 
-function requirePluggyConfig(connection: BankConnection): PluggyConfig {
-  const config = pluggyConfig(connection);
-  if (!config) throw new Error(t`Pluggy Passport credentials are missing. Reconnect bank sync.`);
-  return config;
+async function fetchPassports(
+  connection: BankConnection,
+  history?: { from: string; ids?: Set<string> }
+): Promise<RemoteAccountSet> {
+  const passports = parsePluggyPassports(connection);
+  if (!passports.length)
+    throw new Error(t`Pluggy Passport credentials are missing. Reconnect bank sync.`);
+  if (passports.length === 1) return fetchPluggyAccounts(passports[0], history);
+
+  const result: RemoteAccountSet = { accounts: [], errors: [], warnings: [] };
+  const seen = new Set<string>();
+  for (const [index, passport] of passports.entries()) {
+    const name = passportName(passport.name, index);
+    try {
+      const set = await fetchPluggyAccounts(passport, history);
+      for (const account of set.accounts) {
+        if (seen.has(account.id)) continue;
+        seen.add(account.id);
+        result.accounts.push({ ...account, passportName: name });
+      }
+      result.errors.push(...set.errors.map((message) => `${name}: ${message}`));
+      result.warnings?.push(...(set.warnings ?? []).map((message) => `${name}: ${message}`));
+    } catch (error) {
+      result.errors.push(`${name}: ${getErrorMessage(error, t`Sync failed`)}`);
+    }
+  }
+  return result;
 }
 
 export function fromSimpleFINAccount(account: SimpleFINAccount): RemoteBankAccount {
@@ -149,7 +161,7 @@ export function enableBankingAccounts(config: EnableBankingConfig): RemoteBankAc
 /** Lists the provider's accounts for the connection panel. */
 export async function fetchRemoteAccounts(connection: BankConnection): Promise<RemoteAccountSet> {
   if (connection.Provider === 'pluggy') {
-    return fetchPluggyAccounts(requirePluggyConfig(connection));
+    return fetchPassports(connection);
   }
   if (connection.Provider === 'enablebanking') {
     return { errors: [], accounts: enableBankingAccounts(requireEnableBankingConfig(connection)) };
@@ -169,7 +181,7 @@ export async function fetchRemoteTransactions(
   firstSyncIds: Set<string> = new Set()
 ): Promise<RemoteAccountSet> {
   if (connection.Provider === 'pluggy') {
-    return fetchPluggyAccounts(requirePluggyConfig(connection), {
+    return fetchPassports(connection, {
       from: formatDateISO(start),
       ids: onlyAccountIds,
     });

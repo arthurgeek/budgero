@@ -5,7 +5,9 @@ import { beforeEach, expect, it, vi } from 'vitest';
 import { ConnectPluggyCard } from './ConnectPluggyCard';
 
 const mock = vi.hoisted(() => ({ execute: vi.fn(), fetch: vi.fn() }));
-vi.mock('@shared/runtime/runtime-provider', () => ({ useRuntime: () => ({}) }));
+vi.mock('@shared/runtime/runtime-provider', () => ({
+  useRuntime: () => ({ services: () => ({ bankSync: { getConnection: () => null } }) }),
+}));
 vi.mock('@shared/runtime/mutation-router', () => ({ executeSpaceMutation: mock.execute }));
 vi.mock('../lib/pluggy', () => ({ fetchPluggyAccounts: mock.fetch }));
 

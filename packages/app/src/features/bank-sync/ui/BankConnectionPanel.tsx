@@ -5,6 +5,8 @@ import { toast } from 'sonner';
 import {
   AccountTypeEnum,
   parseEnableBankingConfig,
+  parsePluggyPassports,
+  type PluggyConfig,
   type BankConnection,
   type BankLink,
 } from '@budgero/core/browser';
@@ -26,7 +28,7 @@ import {
   useUnlinkBankAccount,
 } from '../api/useBankSync';
 import { formatAccountNumber, formatBankAmount, formatSyncedAgo } from '../lib/format';
-import { pluggyConfig, providerName, type RemoteBankAccount } from '../lib/provider';
+import { passportName, providerName, type RemoteBankAccount } from '../lib/provider';
 import { describeAccessUrl } from '../lib/simplefin-client';
 import { BankFeedSettingsDialog } from './BankFeedSettingsDialog';
 import { BankReviewDialog } from './BankReviewDialog';
@@ -61,7 +63,8 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
   const [configuring, setConfiguring] = useState<BankLink | null>(null);
   const [reviewOpen, setReviewOpen] = useState(false);
   const [confirmDisconnect, setConfirmDisconnect] = useState(false);
-  const [editPluggy, setEditPluggy] = useState(false);
+  const passports = parsePluggyPassports(connection);
+  const [pluggyEditor, setPluggyEditor] = useState<PluggyConfig | 'add' | null>(null);
 
   const accountsById = useMemo(() => new Map(accounts.map((a) => [a.ID, a])), [accounts]);
   // Each provider gets its own panel; an account can still only be linked once overall.
@@ -109,8 +112,12 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
           </div>
           <div className="flex flex-wrap gap-2">
             {isPluggy && (
-              <Button size="sm" variant="outline" onClick={() => setEditPluggy(!editPluggy)}>
-                {editPluggy ? <Trans>Cancel</Trans> : <Trans>Edit connections</Trans>}
+              <Button
+                size="sm"
+                variant="outline"
+                onClick={() => setPluggyEditor(pluggyEditor ? null : 'add')}
+              >
+                {pluggyEditor ? <Trans>Cancel</Trans> : <Trans>Add Passport</Trans>}
               </Button>
             )}
             <Button
@@ -154,11 +161,21 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
       )}
 
       {isEnableBanking && <EnableBankingBanksCard connection={connection} />}
-      {isPluggy && editPluggy && (
+      {isPluggy &&
+        passports.map((passport, index) => (
+          <div key={passport.clientId} className="flex items-center justify-between gap-2 text-sm">
+            <span className="truncate">{passportName(passport.name, index)}</span>
+            <Button size="sm" variant="ghost" onClick={() => setPluggyEditor(passport)}>
+              <Trans>Edit connections</Trans>
+            </Button>
+          </div>
+        ))}
+      {isPluggy && pluggyEditor && (
         <ConnectPluggyCard
+          key={pluggyEditor === 'add' ? 'add' : pluggyEditor.clientId}
           budgetId={budgetId}
-          existing={pluggyConfig(connection)}
-          onSaved={() => setEditPluggy(false)}
+          existing={pluggyEditor === 'add' ? undefined : pluggyEditor}
+          onSaved={() => setPluggyEditor(null)}
         />
       )}
 
@@ -230,6 +247,7 @@ export function BankConnectionPanel({ connection }: { connection: BankConnection
                       )}
                       <div className="truncate text-xs text-muted-foreground">
                         {[
+                          account.passportName,
                           account.orgName,
                           account.accountNumber && account.accountNumber !== account.name
                             ? formatAccountNumber(account.accountNumber)

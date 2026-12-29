@@ -5,6 +5,7 @@ import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { asMilli, NodeSqlJsAdapter, ServiceManager, type Services } from '@budgero/core';
 import { AccountTypeEnum, DEFAULT_BANK_FEED_SETTINGS } from '@budgero/core/browser';
 import type {
+  BankConnection,
   EnableBankingSession,
   SimpleFINAccount,
   SimpleFINAccountSet,
@@ -343,6 +344,67 @@ describe('bank sync engine', () => {
     expect(isSyncDue(last, now)).toBe(false);
     expect(isSyncDue(new Date(2026, 8, 20, 8).toISOString(), now)).toBe(true);
     expect(isSyncDue(null, now)).toBe(true);
+  });
+
+  it('keeps the first Passport and its links when another person connects', async () => {
+    const first = { clientId: 'first', clientSecret: 'one', itemIds: ['bank-a'] };
+    const second = { clientId: 'second', clientSecret: 'two', itemIds: ['bank-b'], name: 'Ana' };
+    services.bankSync.savePluggyConnection(budgetId, first);
+    const accountId = await link();
+    services.bankSync.saveLink({
+      budgetId,
+      provider: 'pluggy',
+      accountId,
+      externalAccountId: 'account-a',
+      externalName: 'Conta',
+      orgName: 'Pluggy Passport',
+      importFrom: '2026-09-01',
+    });
+    const connection = await executeMutationOp('bankSync.savePluggyConnection', {
+      budgetId,
+      config: second,
+    });
+    expect(
+      services.bankSync.listConnections(budgetId).filter((c) => c.Provider === 'pluggy')
+    ).toHaveLength(1);
+    state.pluggy.mockImplementation(async (url: string, init: RequestInit) => {
+      if (url.endsWith('/auth')) {
+        const credentials = JSON.parse(String(init.body));
+        if (credentials.clientId === 'second') return new Response(null, { status: 401 });
+        expect(credentials).toEqual({ clientId: 'first', clientSecret: 'one' });
+        return Response.json({ apiKey: 'first-key' });
+      }
+      expect(init.headers).toMatchObject({ 'X-API-KEY': 'first-key' });
+      if (url.includes('/v2/transactions')) {
+        expect(url).toContain('accountId=account-a');
+        return Response.json({ results: [], next: null });
+      }
+      expect(url).toContain('itemId=bank-a');
+      if (url.includes('/v2/investments')) return Response.json({ results: [], next: null });
+      return Response.json({
+        results: [
+          {
+            id: 'account-a',
+            itemId: 'bank-a',
+            type: 'BANK',
+            name: 'Conta',
+            currencyCode: 'BRL',
+            balance: 10,
+          },
+        ],
+        totalPages: 1,
+      });
+    });
+    const result = await fetchRemoteAccounts(connection as BankConnection);
+    expect(result.accounts).toMatchObject([{ id: 'account-a', balance: 10000 }]);
+    expect(result.errors).toHaveLength(1);
+    expect(result.errors[0]).toContain('Ana');
+    expect(result.errors[0]).not.toContain('two');
+    const sync = await runBankSync(runtime, budgetId);
+    expect(sync.errors).toEqual(result.errors);
+    expect(services.bankSync.listLinks(budgetId, 'pluggy')).toMatchObject([
+      { AccountID: accountId, LastBalance: 10000 },
+    ]);
   });
 
   it('links a Passport account and imports its transactions only once', async () => {

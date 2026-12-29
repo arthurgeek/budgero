@@ -40,6 +40,7 @@ export interface SimpleFINAccountSet {
 export type BankProvider = 'simplefin' | 'enablebanking' | 'pluggy';
 
 export interface PluggyConfig {
+  name?: string;
   clientId: string;
   clientSecret: string;
   itemIds: string[];

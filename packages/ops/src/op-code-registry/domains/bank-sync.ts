@@ -21,7 +21,11 @@ export const bankSyncOps = {
   },
   'bankSync.savePluggyConnection': {
     execute: async (args) =>
-      S().bankSync.savePluggyConnection(args.budgetId as number, args.config as PluggyConfig),
+      S().bankSync.savePluggyConnection(
+        args.budgetId as number,
+        args.config as PluggyConfig,
+        args.previousClientId as string | undefined
+      ),
     invalidates: BANK_SYNC_KEYS,
   },
   'bankSync.saveEnableBankingConnection': {
